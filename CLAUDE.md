@@ -4,7 +4,10 @@ Nataly writes weekly programming for individual athletes and groups. Programs ar
 delivered through TrainHeroic (coach app) or SugarWOD. This repo is the source of
 truth: athlete profiles, gym constraints, and every week ever written.
 
-Scope right now: Eddie (TrainHeroic) and the Rx Club group track (Sinergy).
+Scope right now: the Rx Club group track (Sinergy). Eddie and Yael were on TrainHeroic until
+2026-11-30; their whole history is in `athletes/<name>/weeks/` and moves to Sinergy tracks
+(`tools/download_all.py`, `tools/th_to_sinergy.py`; the recipe is `docs/19-trainheroic.md` in the
+sinergy repo).
 
 ## Tracks (group programming → Sinergy)
 

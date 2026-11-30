@@ -22,7 +22,7 @@ def _fmt_num(v) -> str:
 
 def session_to_day(p: dict) -> dict:
     blocks = []
-    for s in sorted(p["sets"].values(), key=lambda s: int(s["order"])):
+    for s in sorted(p["sets"].values(), key=lambda s: int(s["order"] or 0)):
         exs = [e for e in (s.get("exercises") or []) if e.get("title")]
         if int(s["type"]) == SET_CIRCUIT or not exs:
             blocks.append({"title": s["title"], "instruction": (s.get("instruction") or "").strip(), "exercises": []})

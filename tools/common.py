@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ATHLETES = {
     # name: (athlete_id, program_id)
     "eddie": (2615164, 4414542),
+    "yael": (1350249, 4664346),
 }
 
 
