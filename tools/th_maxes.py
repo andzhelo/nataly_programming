@@ -9,7 +9,8 @@ writes athletes/<name>/maxes.json. No call to TrainHeroic. Which maxes are taken
     percent, because the percent needs a number.
 Pounds become kilos, rounded to half a kilo. A max goes to the movement its name matches in the
 club's library (recordings/sinergy-movements.json); two names on one movement: the newer one wins.
-Names with no movement are listed, not dropped silently.
+Names with no movement are listed, not dropped silently. A number the coach gave himself goes in
+athletes/<name>/max-overrides.json ({"<slug>": kilos}) and wins over TrainHeroic's.
 """
 from __future__ import annotations
 import json, sys
@@ -48,6 +49,13 @@ def main():
         row["slug"] = slug
         if slug not in taken or (row["set_on"] or "") > (taken[slug]["set_on"] or ""):
             taken[slug] = row
+    # The coach's own word beats TrainHeroic's: athletes/<name>/max-overrides.json, {"<slug>": kilos}.
+    over = ROOT / "athletes" / name / "max-overrides.json"
+    if over.exists():
+        for slug, kg in json.loads(over.read_text()).items():
+            was = taken.get(slug, {})
+            taken[slug] = {"name": was.get("name", slug), "kg": float(kg), "set_on": was.get("set_on"), "how": "coach",
+                           "percent_rows": was.get("percent_rows", 0), "slug": slug}
     out = ROOT / "athletes" / name / "maxes.json"
     out.write_text(json.dumps({"maxes": sorted(taken.values(), key=lambda r: r["slug"]),
                                "no_movement": sorted(no_movement, key=lambda r: (-r["percent_rows"], r["name"]))}, ensure_ascii=False, indent=1), encoding="utf-8")
