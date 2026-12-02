@@ -16,7 +16,8 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from th_api import PROFILE  # the profile of TH_ACCOUNT (nataly when unset)
 name = sys.argv[1] if len(sys.argv) > 1 else "session"
-har = Path(__file__).resolve().parent.parent / "recordings" / f"{name}.har"
+from common import ROOT  # this account's folder (TH_ROOT for another coach's account)
+har = ROOT / "recordings" / f"{name}.har"
 har.parent.mkdir(parents=True, exist_ok=True)
 PROFILE.mkdir(parents=True, exist_ok=True)
 
