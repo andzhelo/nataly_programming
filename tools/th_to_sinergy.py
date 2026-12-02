@@ -100,7 +100,7 @@ def num(v):
 
 
 def exercise_row(e: dict, lib: dict[str, str]) -> tuple[dict, str, bool]:
-    """→ (the row, its lines of text, has kilos)."""
+    """→ (the row, its lines of text, has a load: kilos or a percent of a max)."""
     name = (e.get("title") or "").strip()
     abr = re.sub(r"\s+", " ", (e.get("abr") or "")).strip()
     note = (e.get("instruction") or "").strip()
@@ -118,6 +118,15 @@ def exercise_row(e: dict, lib: dict[str, str]) -> tuple[dict, str, bool]:
         if loads:
             kilos = True
             row.update(load_m=max(loads), load_f=max(loads), load_unit="kg")
+    if int(e.get("param_2_type") or 0) == 2:
+        # A percent of the athlete's max (The Forge programs this way): the percent goes in the load
+        # column with the unit "%", so Torus counts the kilos from his max. Different percents over
+        # the sets ("6, 4, 2 @ 78, 82, 86 %") are kept as their range; the text shows each set.
+        pcts = [x for x in (num(e.get(f"param_2_data_{i}")) for i in range(1, n + 1)) if x and 0 < x <= 200]
+        if pcts:
+            kilos = True
+            row.update(load_m=min(pcts), load_unit="%")
+            if max(pcts) != min(pcts): row["load_f"] = max(pcts)
     text = f"{name}: {abr}" if abr else name
     if note: text += "\n" + note
     return row, text, kilos
