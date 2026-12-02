@@ -106,6 +106,13 @@ class TH:
         return self._call("GET", "/v5/exerciseLibrary/all")
 
     def calendar(self, athlete_id: int, y: int, m: int, d: int):
+        # This GET is not a pure read: when the logged-in coach has no personal calendar for the
+        # athlete, TrainHeroic MAKES one (an empty program and team) and returns it. Seen 2026-12-02
+        # on The Forge's account, logged in as an assistant: the athlete went from 3 teams to 4.
+        # Fine for Nataly (her athletes' calendars are hers); refused on every other account.
+        if READ_ONLY:
+            raise SystemExit(f"refused: the athlete calendar call can create a calendar on the account {ACCOUNT!r}; "
+                             "read the coach's own program for the athlete instead")
         return self._call("GET", f"/2.0/coach/athlete/calendar/edit/{athlete_id}/{y}/{m}/{d}")
 
     # ---- write (all leave the session UNPUBLISHED)
