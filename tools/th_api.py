@@ -115,6 +115,20 @@ class TH:
                              "read the coach's own program for the athlete instead")
         return self._call("GET", f"/2.0/coach/athlete/calendar/edit/{athlete_id}/{y}/{m}/{d}")
 
+    # ---- read, for an account where the athlete's calendar is another coach's (The Forge).
+    # These three are what the coach site itself sends (recorded 2026-12-02); nothing else is guessed.
+    def athlete_sessions(self, athlete_id: int, y: int, m: int, d: int):
+        """The athlete's sessions of about six weeks around the date, from every calendar he is on."""
+        return self._call("GET", f"/2.0/coach/athlete/calendar/extra/{athlete_id}/{y}/{m}/{d}")
+
+    def session_preview(self, program_workout_id: int, athlete_id: int):
+        """One session whole (workout_preview) with what the athlete logged (athlete_summary)."""
+        return self._call("GET", f"/2.0/coach/preview/workoutAndSummary/{program_workout_id}/{athlete_id}")
+
+    def athlete_numbers(self, org_id: int, athlete_id: int):
+        """Every lift with the athlete's working max and best."""
+        return self._call("GET", f"/3.0/coach/athlete/numbers/{org_id}/{athlete_id}")
+
     # ---- write (all leave the session UNPUBLISHED)
     def create_session(self, program_id: int, y: int, m: int, d: int, title: str):
         pw = self._call("POST", f"/2.0/coach/calendar/workout/createWorkoutForDay/{program_id}/{y}/{m}/{d}/0")
