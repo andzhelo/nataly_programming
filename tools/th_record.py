@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-PROFILE = Path.home() / ".nataly_programming" / "th-profile"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from th_api import PROFILE  # the profile of TH_ACCOUNT (nataly when unset)
 name = sys.argv[1] if len(sys.argv) > 1 else "session"
 har = Path(__file__).resolve().parent.parent / "recordings" / f"{name}.har"
 har.parent.mkdir(parents=True, exist_ok=True)

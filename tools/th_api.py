@@ -20,14 +20,24 @@ Endpoints (observed 2026-11-07, unofficial and may change):
 from __future__ import annotations
 
 import json
+import os
 import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
 
 API = "https://api.trainheroic.com"
-PROFILE = Path.home() / ".nataly_programming" / "th-profile"
-TOKEN_CACHE = Path.home() / ".nataly_programming" / "session-token"
+# Which TrainHeroic account the tools talk to: TH_ACCOUNT in the environment, "nataly" when unset.
+# Each account has its own browser profile and token, so two coaches' sessions never mix.
+# Only Nataly's own account may be written to. Every other account (The Forge: TH_ACCOUNT=forge)
+# is read-only: any call that is not a GET stops before it is sent.
+ACCOUNT = os.environ.get("TH_ACCOUNT", "nataly").strip().lower() or "nataly"
+if not ACCOUNT.replace("-", "").isalnum():
+    raise SystemExit(f"TH_ACCOUNT {ACCOUNT!r}: letters, digits and '-' only")
+READ_ONLY = ACCOUNT != "nataly"
+_SUFFIX = "" if ACCOUNT == "nataly" else f"-{ACCOUNT}"
+PROFILE = Path.home() / ".nataly_programming" / f"th-profile{_SUFFIX}"
+TOKEN_CACHE = Path.home() / ".nataly_programming" / f"session-token{_SUFFIX}"
 
 # Set (block) types
 SET_EXERCISES = 4   # list of tracked exercises (sets/reps/load)
@@ -51,7 +61,7 @@ def read_token_from_profile() -> str:
                     return c["value"]
         finally:
             ctx.close()
-    raise SystemExit("No TrainHeroic session in the browser profile. Run tools/th_login.py first.")
+    raise SystemExit(f"No TrainHeroic session in the browser profile of {ACCOUNT!r}. Run tools/th_login.py first.")
 
 
 def get_token(refresh: bool = False) -> str:
@@ -69,6 +79,8 @@ class TH:
         self.token = token or get_token()
 
     def _call(self, method: str, path: str, body=None):
+        if READ_ONLY and method != "GET":
+            raise SystemExit(f"refused: the TrainHeroic account {ACCOUNT!r} is read-only here ({method} {path} was not sent)")
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(API + path, data=data, method=method, headers={
             "session-token": self.token,
@@ -147,4 +159,4 @@ class TH:
 if __name__ == "__main__":
     th = TH(get_token(refresh="--refresh" in sys.argv))
     me = th.me()
-    print("logged in as:", {k: me.get(k) for k in ("id", "first_name", "last_name", "email", "role") if k in me} if isinstance(me, dict) else str(me)[:200])
+    print(f"account {ACCOUNT!r} ({'read-only' if READ_ONLY else 'read and write'}), logged in as:", {k: me.get(k) for k in ("id", "first_name", "last_name", "email", "role") if k in me} if isinstance(me, dict) else str(me)[:200])

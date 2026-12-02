@@ -35,3 +35,13 @@ it in `~/.nataly_programming/session-token`. If calls start failing with 401, ru
   only, then update the same record with kg (two calls). `th_api.add_exercises` does this.
 - `calendar/edit/{athlete}/{y}/{m}/{d}` returns roughly the surrounding 6 weeks.
 - Not yet reverse-engineered: reading Eddie's logged results (loads/notes he enters).
+
+## Another coach's account
+
+`TH_ACCOUNT=<name>` (unset: Nataly's) picks the TrainHeroic account: its own browser profile and
+token under `~/.nataly_programming/`. Every account but Nataly's is read-only: `th_api.py` stops
+any call that is not a GET before it is sent. Its files go to the folder `TH_ROOT` names, with
+the athletes in `<TH_ROOT>/athletes.json` as `{"name": [athlete_id, program_id]}`.
+
+    TH_ACCOUNT=forge .venv/bin/python tools/th_login.py
+    TH_ACCOUNT=forge TH_ROOT=<folder> .venv/bin/python tools/download_all.py <athlete> --from 2025-12-01
