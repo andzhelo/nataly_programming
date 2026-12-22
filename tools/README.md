@@ -11,6 +11,7 @@ in `~/.nataly_programming/th-profile`, no password is ever stored by us).
 | `download_week.py <athlete> <sunday> [-o file]` | Writes a week file from what is in TrainHeroic. |
 | `download_all.py <athlete> [--keep]` | Every session the athlete has in TrainHeroic: a week file per week, and the calendar's raw answer in `recordings/` (gitignored). |
 | `th_to_sinergy.py <athlete>` | That raw answer → `athletes/<athlete>/sinergy.json`, the days `scripts/days-to-sql --json` takes in the sinergy repo. No AI read. |
+| `th_results.py <athlete> <training_data.csv> [--from D] [--to D]` | What the athlete logged (his own data export + the recorded session reads) → `athletes/<athlete>/results.json` for `scripts/results-to-sql` in the sinergy repo, and corrects `sinergy.json` (a lift he logged weights on is scored by load). Every weight in the export is pounds. Run after `th_to_sinergy.py`. |
 | `delete_week.py <athlete> <sunday>` | Deletes UNPUBLISHED sessions of that week (asks for confirmation). |
 | `weekfile.py <week-file> [--json]` | Parses and summarises a week file (format check). |
 | `th_record.py [name]` | Opens the profile browser and records traffic to `recordings/*.har` for reverse-engineering. HARs contain session tokens: gitignored, never share. |
