@@ -95,9 +95,9 @@ def read(data: str) -> dict:
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opt = {sys.argv[i]: sys.argv[i + 1] for i in range(1, len(sys.argv) - 1) if sys.argv[i].startswith("--")}
-    name, export = args[0], Path(args[1]).expanduser()
+    args = [a for i, a in enumerate(sys.argv) if i and not a.startswith("--") and not sys.argv[i - 1].startswith("--")]
+    name, export = args[0], Path(args[1]).expanduser() if len(args) > 1 else None
     lo, hi = opt.get("--from", "0000"), opt.get("--to", "9999")
     path = ROOT / "athletes" / name / "sinergy.json"
     days = {d["date"]: d for d in json.loads(path.read_text())}
@@ -130,6 +130,28 @@ def main():
                 if not at: continue
                 if s.get("completed"): done.add(at)
                 if (s.get("notes") or "").strip(): marked[at] = s["notes"].strip()
+
+    if export is None:
+        # No export (the athlete brings her scores herself, in the app): only the parts' kind of
+        # score is corrected, from what the session reads print for each exercise ("5 x 4 @ 125,
+        # 130 kg"), so that her weights have a part scored by load to land on. No results.json.
+        retyped = 0
+        for d, sums in session_of.items():
+            if d not in days or not lo <= d <= hi: continue
+            for a in sums:
+                for s in a.get("sets") or []:
+                    at = place.get(int(s.get("id") or 0)); ex = s.get("exercises") or []
+                    if not at or len(ex) != 1: continue
+                    sec = days[d]["sections"][at[1]]
+                    m = re.search(r"^(?:(\d+)\s*x\s*[\d, ]+)?.*@\s*([\d., ]+)\s*kg", (ex[0].get("abr") or "").strip())
+                    loads = [float(v) for v in re.findall(r"\d+(?:\.\d+)?", m.group(2))] if m else []
+                    if sec["score_type"] == "checkmark" and len(sec.get("items", [])) == 1 and any(v > 0 for v in loads):
+                        sec.update(score_type="load", format="strength", rounds=int(m.group(1) or len(loads)))
+                        if sec["kind"] == "other": sec["kind"] = "strength"
+                        retyped += 1
+        path.write_text(json.dumps([days[d] for d in sorted(days)], ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{name}: {retyped} parts of one exercise with weights logged are now scored by load; no export given, no results written")
+        return
 
     # The export, each row to its part: by the coach's text of the block, else by the exercise's name.
     rows = list(csv.DictReader(open(export, encoding="utf-8-sig", newline="")))
